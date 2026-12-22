@@ -1,0 +1,59 @@
+# CI/CD pipeline: ESLint і тести -> збірка образу -> запуск mailer і mailpit -> smoke-тест -> публікація образу
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Перевірка коду (ESLint)
+        run: npm run lint
+      - name: Автотести
+        run: npm test
+      - name: Перевірка залежностей на вразливості
+        run: npm audit --omit=dev --audit-level=high
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Файл .env для перевірки (пароль з GitHub Secrets або тимчасовий)
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD || 'ci-only-password-0123' }}
+        run: |
+          cp .env.example .env
+          sed -i "s/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=$ADMIN_PASSWORD/" .env
+      - name: Збірка і запуск mailer та mailpit
+        run: docker compose up -d --build
+      - name: Очікування готовності і smoke-тест
+        run: |
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3000/health && break; sleep 1; done
+          sh ./scripts/smoke.sh http://127.0.0.1:3000
+      - name: Лист дійшов до Mailpit
+        run: curl -fs http://127.0.0.1:8025/api/v1/messages | grep -q smoke@example.com
+      - name: Логи контейнера
+        if: always()
+        run: docker compose logs mailer
+      - name: Публікація образу в GHCR (лише main)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          IMAGE=ghcr.io/$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          docker tag mailer-module:latest "$IMAGE:${{ github.sha }}"
+          docker tag mailer-module:latest "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
