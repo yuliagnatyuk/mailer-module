@@ -1,0 +1,55 @@
+services:
+  mailer:
+    build: .
+    image: mailer-module:latest
+    container_name: mailer
+    restart: unless-stopped
+    env_file: .env            # секрети — лише у .env (не комітиться), шаблон у .env.example
+    environment:
+      NODE_ENV: production
+      PORT: "3000"            # фіксовано: на нього розраховані ports і healthcheck
+      SMTP_HOST: mailpit      # листи йдуть на тестовий SMTP-сервер у сусідньому контейнері
+      SMTP_PORT: "1025"
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    volumes:
+      - mailer-data:/app/data   # журнал листів переживає перезапуск і оновлення контейнера
+      - mailer-logs:/app/logs   # файл логу app.log з ротацією
+    depends_on:
+      - mailpit
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 256M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: mailpit
+    restart: unless-stopped
+    environment:
+      MP_DISABLE_VERSION_CHECK: "true"   # не звертатися до GitHub по оновлення
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"   # вебінтерфейс для перегляду надісланих листів
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+volumes:
+  mailer-data:
+  mailer-logs:

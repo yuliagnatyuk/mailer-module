@@ -1,0 +1,33 @@
+{
+  "name": "mailer-module",
+  "version": "1.0.0",
+  "description": "Mailer-модуль: розсилка e-mail (імітація) через Nodemailer і Mailpit з журналом листів (технологічна практика, завдання 18)",
+  "main": "src/server.js",
+  "directories": {
+    "doc": "docs",
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch src/server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "lint": "eslint .",
+    "smoke": "sh scripts/smoke.sh",
+    "load-test": "node scripts/load-test.js",
+    "deploy": "sh scripts/deploy.sh"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.22.3",
+    "nodemailer": "^10.6.8"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0"
+  }
+}
