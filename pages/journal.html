@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mailer — журнал</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Mailer <span class="tag">імітація</span></h1>
+    <nav>
+      <a class="tab" href="/">Новий лист</a>
+      <a class="tab active" href="/journal">Журнал</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="cards" id="cards"></div>
+      <div id="chart" class="chart"></div>
+    </section>
+
+    <section class="panel">
+      <div class="filters">
+        <input id="q" type="search" placeholder="Пошук за адресатом або темою">
+        <select id="status">
+          <option value="">Усі статуси</option>
+          <option value="sent">sent</option>
+          <option value="failed">failed</option>
+        </select>
+        <label>з <input id="from" type="date"></label>
+        <label>по <input id="to" type="date"></label>
+        <button id="reset">Скинути</button>
+      </div>
+      <div class="toolbar">
+        <button id="export-csv">Експорт CSV</button>
+        <button id="export-json">Експорт JSON</button>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>Час</th><th>Кому</th><th>Тема</th><th>Шаблон</th><th>Статус</th><th>мс</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="pager">
+        <button id="prev">←</button><span id="page-info"></span><button id="next">→</button>
+      </div>
+      <dialog id="details"><pre id="details-body"></pre><form method="dialog"><button>Закрити</button></form></dialog>
+    </section>
+  </main>
+  <script src="/journal.js"></script>
+</body>
+</html>
