@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mailer — новий лист</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Mailer <span class="tag">імітація</span></h1>
+    <nav>
+      <a class="tab active" href="/">Новий лист</a>
+      <a class="tab" href="/journal">Журнал</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="panel">
+      <p class="hint">Листи не потрапляють до реальних людей: вони йдуть на тестовий поштовий сервер Mailpit,
+        де їх можна переглянути у браузері (зазвичай <code>http://localhost:8025</code>). Кожен лист записується в журнал.</p>
+      <form id="mail-form" novalidate>
+        <label>Кому <small>(до 10 адрес через кому)</small>
+          <input name="to" type="text" autocomplete="off" placeholder="ivan@example.com, olena@example.com" required>
+          <span class="err" data-for="to"></span>
+        </label>
+        <label>Шаблон
+          <select name="template">
+            <option value="plain">Звичайний лист</option>
+            <option value="notification">Сповіщення</option>
+            <option value="newsletter">Розсилка</option>
+          </select>
+          <span class="err" data-for="template"></span>
+        </label>
+        <label>Тема <small>(до 150 символів)</small>
+          <input name="subject" type="text" maxlength="150" required>
+          <span class="err" data-for="subject"></span>
+        </label>
+        <label>Текст листа
+          <textarea name="body" rows="8" maxlength="10000" required></textarea>
+          <span class="err" data-for="body"></span>
+        </label>
+        <button type="submit" class="primary">Надіслати</button>
+        <div id="send-result" role="status"></div>
+      </form>
+    </section>
+  </main>
+  <script src="/form.js"></script>
+</body>
+</html>
